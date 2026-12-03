@@ -1,0 +1,58 @@
+﻿{% extends 'base.html' %}
+{% block titulo %}Catálogo{% endblock %}
+{% block conteudo %}
+<h3 class="mb-3">Catálogo de materiais</h3>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4">
+    <label class="form-label small mb-0">Buscar</label>
+    <input type="text" name="q" value="{{ busca }}" class="form-control"
+           placeholder="Nome ou código">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label small mb-0">Data de uso</label>
+    <input type="date" name="inicio" value="{{ inicio|date:'Y-m-d' }}" class="form-control">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label small mb-0">Devolução prevista</label>
+    <input type="date" name="fim" value="{{ fim|date:'Y-m-d' }}" class="form-control">
+  </div>
+  <div class="col-md-2 d-flex align-items-end">
+    <button class="btn btn-primary w-100">Consultar</button>
+  </div>
+</form>
+
+{% if erro %}<div class="alert alert-danger">{{ erro }}</div>{% endif %}
+{% if not periodo_informado %}
+  <div class="alert alert-info">
+    Mostrando a disponibilidade de hoje. Informe as datas para consultar o período desejado.
+  </div>
+{% endif %}
+
+<div class="table-responsive">
+  <table class="table table-striped bg-white align-middle">
+    <thead>
+      <tr><th>Código</th><th>Material</th><th>Disponível</th><th>Situação</th></tr>
+    </thead>
+    <tbody>
+    {% for item in itens %}
+      <tr>
+        <td>{{ item.material.codigo }}</td>
+        <td>{{ item.material.nome }}<br>
+            <small class="text-muted">{{ item.material.descricao }}</small></td>
+        <td>{{ item.disponivel }} de {{ item.material.quantidade_total }}</td>
+        <td>
+          {% if item.disponivel > 0 %}
+            <span class="badge text-bg-success">Disponível</span>
+          {% else %}
+            <span class="badge text-bg-danger">Indisponível</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="text-center text-muted">Nenhum material encontrado.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
