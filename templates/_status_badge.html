@@ -1,0 +1,5 @@
+﻿{% if pedido.status == 'pendente' %}<span class="badge text-bg-warning">{{ pedido.get_status_display }}</span>
+{% elif pedido.status == 'aprovado' %}<span class="badge text-bg-primary">{{ pedido.get_status_display }}</span>
+{% elif pedido.status == 'recusado' %}<span class="badge text-bg-danger">{{ pedido.get_status_display }}</span>
+{% elif pedido.status == 'retirado' %}<span class="badge text-bg-info">{{ pedido.get_status_display }}</span>
+{% else %}<span class="badge text-bg-success">{{ pedido.get_status_display }}</span>{% endif %}

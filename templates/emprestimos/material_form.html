@@ -1,0 +1,19 @@
+﻿{% extends 'base.html' %}
+{% block titulo %}Novo material{% endblock %}
+{% block conteudo %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h4 class="mb-3">Cadastrar material</h4>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include '_campos_form.html' %}
+          <button class="btn btn-primary">Salvar</button>
+          <a class="btn btn-outline-secondary" href="{% url 'catalogo' %}">Cancelar</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

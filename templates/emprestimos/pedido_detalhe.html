@@ -1,0 +1,63 @@
+﻿{% extends 'base.html' %}
+{% block titulo %}Pedido #{{ pedido.pk }}{% endblock %}
+{% block conteudo %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h4 class="mb-3">Pedido #{{ pedido.pk }} {% include '_status_badge.html' %}</h4>
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Solicitante</dt>
+          <dd class="col-sm-8">{{ pedido.solicitante.get_full_name|default:pedido.solicitante.username }} ({{ pedido.solicitante.get_perfil_display }}){% if pedido.em_nome_da_turma %} · em nome da turma{% endif %}</dd>
+          <dt class="col-sm-4">Disciplina</dt>
+          <dd class="col-sm-8">{{ pedido.disciplina }}</dd>
+          <dt class="col-sm-4">Itens</dt>
+          <dd class="col-sm-8">{% for item in pedido.itens.all %}{{ item.quantidade }}x {{ item.material.nome }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</dd>
+          <dt class="col-sm-4">Data de uso</dt>
+          <dd class="col-sm-8">{{ pedido.data_uso|date:"d/m/Y" }}</dd>
+          <dt class="col-sm-4">Devolução prevista</dt>
+          <dd class="col-sm-8">{{ pedido.data_devolucao_prevista|date:"d/m/Y" }}</dd>
+          <dt class="col-sm-4">Registrado em</dt>
+          <dd class="col-sm-8">{{ pedido.criado_em|date:"d/m/Y H:i" }}</dd>
+          {% if pedido.decidido_por %}
+          <dt class="col-sm-4">Decisão</dt>
+          <dd class="col-sm-8">{% if pedido.status == 'recusado' %}Recusado{% else %}Aprovado{% endif %} por {{ pedido.decidido_por.get_full_name|default:pedido.decidido_por.username }} em {{ pedido.decidido_em|date:"d/m/Y H:i" }}</dd>
+          {% endif %}
+          {% if pedido.motivo_recusa %}
+          <dt class="col-sm-4">Motivo da recusa</dt>
+          <dd class="col-sm-8">{{ pedido.motivo_recusa }}</dd>
+          {% endif %}
+          {% if pedido.retirado_em %}
+          <dt class="col-sm-4">Retirada</dt>
+          <dd class="col-sm-8">{{ pedido.retirado_em|date:"d/m/Y H:i" }} · atendido por {{ pedido.retirado_por.get_full_name|default:pedido.retirado_por.username }}</dd>
+          {% endif %}
+          {% if pedido.devolvido_em %}
+          <dt class="col-sm-4">Devolução</dt>
+          <dd class="col-sm-8">{{ pedido.devolvido_em|date:"d/m/Y H:i" }} · recebido por {{ pedido.devolvido_por.get_full_name|default:pedido.devolvido_por.username }}</dd>
+          <dt class="col-sm-4">Estado do material</dt>
+          <dd class="col-sm-8">{% if pedido.quantidade_danificada %}{{ pedido.quantidade_danificada }} unidade(s) danificada(s): {{ pedido.observacao_devolucao }}{% else %}Sem danos registrados{% endif %}</dd>
+          {% endif %}
+        </dl>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          {% if user.perfil == 'tecnico' %}
+            {% if pedido.status == 'pendente' %}
+              <form method="post" action="{% url 'pedido_aprovar' pedido.pk %}">
+                {% csrf_token %}<button class="btn btn-success">Aprovar</button>
+              </form>
+              <a class="btn btn-danger" href="{% url 'pedido_recusar' pedido.pk %}">Recusar</a>
+            {% elif pedido.status == 'aprovado' %}
+              <form method="post" action="{% url 'pedido_retirar' pedido.pk %}">
+                {% csrf_token %}<button class="btn btn-primary">Registrar retirada</button>
+              </form>
+            {% elif pedido.status == 'retirado' %}
+              <a class="btn btn-primary" href="{% url 'pedido_devolver' pedido.pk %}">Registrar devolução</a>
+            {% endif %}
+          {% endif %}
+          <a class="btn btn-outline-secondary" href="{% url 'pedido_lista' %}">Voltar à lista</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
